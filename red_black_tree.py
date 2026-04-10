@@ -181,7 +181,7 @@ if __name__ == "__main__":
     print("Black height:", get_black_height(T))
 
     # Test search
-    test_words = ["apple", "banana", "zebra", "python"]
+    test_words = ["apple", "banana", "zebra", "python","mazen","compu","geo"]
     print("\n--- Search Test ---")
     for word in test_words:
         result = search(T, word)
