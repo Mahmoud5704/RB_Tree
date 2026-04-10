@@ -46,7 +46,8 @@ def right_rotate(T, x):
    elif y.parent.right==x: y.parent.right=y
    else:                   y.parent.left=y
    y.right=x
-   x.parent=y    
+   x.parent=y
+
 
 def insert(T, key):
     new_child = Node(key,'red' ,T.nil, T.nil,T.nil)
@@ -55,19 +56,21 @@ def insert(T, key):
     #go until end of the tree to find the right place to insert the new node
     while x != T.nil:
         y = x
-        if new_child.key < x.key: 
+        if new_child.key < x.key:
             x = x.left
-        else:             
+        elif new_child.key > x.key:
             x = x.right
+        else:
+            return   #to handle duplicates
     # 1- update parent of the new node
-    # 2- check parent's left or right child depend on the new child's key 
+    # 2- check parent's left or right child depend on the new child's key
     # 3- check if parent is none so the new nod is the root
     new_child.parent = y
-    if  new_child.parent == T.nil:        
+    if  new_child.parent == T.nil:
         T.root = new_child
-    elif new_child.key <  new_child.parent.key:  
+    elif new_child.key <  new_child.parent.key:
          new_child.parent.left = new_child
-    else:                
+    else:
          new_child.parent.right = new_child
     #chech and fix violations
     insert_fixup(T, new_child)
@@ -167,32 +170,103 @@ def load_dictionary(T, filename):
 
 # ---------- TEST WITH DICTIONARY.TXT ---------- #
 if __name__ == "__main__":
-    T = RedBlackTree()
 
-    # Load words from Dictionary.txt
-    load_dictionary(T, "Dictionary.txt")
+    T_int = RedBlackTree()
+    int_keys = [41, 38, 31, 12, 19, 8, 40, 39]
 
-    print("\nInorder traversal (first 20 words):")
-    inorder(T, T.root)  # Will show all words
+    print(f"Inserting: {int_keys}")
+    for key in int_keys:
+        insert(T_int, key)
 
-    print("\n\n--- Dictionary Info ---")
-    print("Size:", get_size(T))
-    print("Height:", get_height(T))
-    print("Black height:", get_black_height(T))
+    print("Inorder traversal (should be sorted):")
+    inorder(T_int, T_int.root)
 
-    # Test search
-    test_words = ["apple", "banana", "zebra", "python","mazen","compu","geo"]
-    print("\n--- Search Test ---")
-    for word in test_words:
-        result = search(T, word)
-        if result != T.nil:
+    print("\n\ninteger tree test:")
+    print(f"Size: {get_size(T_int)}")
+    print(f"Height: {get_height(T_int)}")
+    print(f"Black height: {get_black_height(T_int)}")
+
+    print("\n--- Integer Search Tests ---")
+    test_ints = [19, 41, 100, 8, 31]
+    for key in test_ints:
+        result = search(T_int, key)
+        if result != T_int.nil:
+            print(f"  {key} - FOUND")
+        else:
+            print(f"  {key} - NOT FOUND")
+
+
+    T_str = RedBlackTree()
+    load_dictionary(T_str, "Dictionary.txt")
+
+    print("\nInorder traversal for string testing (first 30 words):")
+    # Simple way to print first 30 without nonlocal
+    result_list = []
+
+
+    def collect_words(T, node, limit):
+        if node != T.nil and len(result_list) < limit:
+            collect_words(T, node.left, limit)
+            if len(result_list) < limit:
+                result_list.append(f"{node.key} ({node.color})")
+            collect_words(T, node.right, limit)
+
+
+    collect_words(T_str, T_str.root, 30)
+    print("  ".join(result_list))
+
+    print("\n--- String Tree Info ---")
+    print(f"Size: {get_size(T_str)}")
+    print(f"Height: {get_height(T_str)}")
+    print(f"Black height: {get_black_height(T_str)}")
+
+    print("\n--- String Search Tests ---")
+    test_strings = ["apple", "banana", "zebra", "python", "mazen", "compu", "geo", "xyz"]
+    for word in test_strings:
+        result = search(T_str, word)
+        if result != T_str.nil:
             print(f"  '{word}' - FOUND")
         else:
             print(f"  '{word}' - NOT FOUND")
 
-if __name__ == "__main__":
-    T = RedBlackTree()
-    for key in [41,38,31,12,19,8,40,39]:
-        insert(T, key)
-    print("Inorder traversal:")
-    inorder(T, T.root)
+    T_manual_string_insertion = RedBlackTree()
+    words = ["dog", "cat", "bird", "fish", "ant", "zebra", "lion", "tiger"]
+
+    print(f"Inserting: {words}")
+    for word in words:
+        insert(T_manual_string_insertion, word)
+
+    print("\nInorder traversal (should be alphabetical):")
+    inorder(T_manual_string_insertion, T_manual_string_insertion.root)
+
+    print("\n\n--- Manual Tree Info ---")
+    print(f"Size: {get_size(T_manual_string_insertion)} (expected: {len(words)})")
+    print(f"Height: {get_height(T_manual_string_insertion)}")
+    print(f"Black height: {get_black_height(T_manual_string_insertion)}")
+    print("\n\n")
+
+    T_dup = RedBlackTree()
+    dup_keys = [5, 3, 7, 3, 5, 7, 3]
+    print(f"Inserting with duplicates: {dup_keys}")
+    for key in dup_keys:
+        insert(T_dup, key)
+
+    print(f"Final size (duplicates should be ignored): {get_size(T_dup)}")
+    print("Inorder traversal (unique values only):")
+    inorder(T_dup, T_dup.root)
+    print("\n\n")
+
+    T_empty = RedBlackTree()
+    print(f"Empty tree size: {get_size(T_empty)}")
+    print(f"Empty tree height: {get_height(T_empty)}")
+    print(f"Empty tree black height: {get_black_height(T_empty)}")
+    print(f"Search in empty tree: {search(T_empty, 'anything') != T_empty.nil}")
+
+
+    T_single = RedBlackTree()
+    insert(T_single, 42)
+    print("Inserted single node: 42")
+    print(f"Size: {get_size(T_single)}")
+    print(f"Height: {get_height(T_single)}")
+    print(f"Black height: {get_black_height(T_single)}")
+    print(f"Root color: {T_single.root.color} (should be black)")
