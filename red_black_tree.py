@@ -61,7 +61,7 @@ def insert(T, key):
         elif new_child.key > x.key:
             x = x.right
         else:
-            return   #to handle duplicates
+            return (f"{key} already available in tree.\n") #to handle duplicates
     # 1- update parent of the new node
     # 2- check parent's left or right child depend on the new child's key
     # 3- check if parent is none so the new nod is the root
@@ -229,6 +229,38 @@ if __name__ == "__main__":
         else:
             print(f"  '{word}' - NOT FOUND")
 
+    # Test 1: Insert new word "nc" as a new unique word
+    print("\n--- Test 1: Insert new word 'nc' ---")
+    print(f"Search for 'nc' before insertion: {'FOUND' if search(T_str, 'nc') != T_str.nil else 'NOT FOUND'}")
+
+    before_size = get_size(T_str)
+    before_height = get_height(T_str)
+
+    insert(T_str, "nc")
+
+    after_size = get_size(T_str)
+    after_height = get_height(T_str)
+
+    print(f"Size before: {before_size}, after: {after_size} (increase: {after_size - before_size})")
+    print(f"Height before: {before_height}, after: {after_height}")
+    print(f"Search for 'nc' after insertion: {'FOUND' if search(T_str, 'nc') != T_str.nil else 'NOT FOUND'}")
+
+    # Test 2: Try to insert duplicate "apple" (should be ignored)
+    print("\n--- Test 2: Insert duplicate 'apple' ---")
+    print(f"Search for 'apple' before insertion: {'FOUND' if search(T_str, 'apple') != T_str.nil else 'NOT FOUND'}")
+
+    before_size = get_size(T_str)
+    before_height = get_height(T_str)
+
+    insert(T_str, "apple")  # apple already exists in dictionary
+
+    after_size = get_size(T_str)
+    after_height = get_height(T_str)
+
+    print(f"Size before: {before_size}, after: {after_size} (should be same - no change)")
+    print(f"Height before: {before_height}, after: {after_height} (should be same)")
+    print(f"Duplicate 'apple' was {'IGNORED' if before_size == after_size else 'INSERTED (BUG!)'}\n\n")
+
     T_manual_string_insertion = RedBlackTree()
     words = ["dog", "cat", "bird", "fish", "ant", "zebra", "lion", "tiger"]
 
@@ -236,7 +268,7 @@ if __name__ == "__main__":
     for word in words:
         insert(T_manual_string_insertion, word)
 
-    print("\nInorder traversal (should be alphabetical):")
+    print("Inorder traversal (should be alphabetical):")
     inorder(T_manual_string_insertion, T_manual_string_insertion.root)
 
     print("\n\n--- Manual Tree Info ---")
