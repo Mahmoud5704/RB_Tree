@@ -103,6 +103,45 @@ def insert_fixup(T, new_child):
                 new_child=color_rotate_case(T,new_child,'left',right_rotate,left_rotate)
     T.root.color = 'black'
 
+def get_black_height(T):
+    count=0
+    root_duplicate=T.root
+    while(root_duplicate!=T.nil):
+        if (root_duplicate.color=="black"):
+            count+=1
+        root_duplicate=root_duplicate.left
+    return count
+
+def get_height(T):
+    return get_height_nodes(T, T.root)
+
+def get_height_nodes(T, node):
+    if node == T.nil:
+        return 0
+    return 1 + max(get_height_nodes(T, node.left), get_height_nodes(T, node.right))
+
+def get_size(T):
+        return get_size_nodes(T,T.root)
+
+def get_size_nodes(T,node):
+        if (node == T.nil):
+            return 0
+        return 1 + get_size_nodes(T, node.left) + get_size_nodes(T, node.right)
+
+
+def search(T, key):
+    current = T.root
+    while current != T.nil:
+        if key < current.key:
+            current = current.left
+        elif key > current.key:
+            current = current.right
+        else:
+            return current
+    return T.nil
+
+
+
 # ---------- TEST TEST TEST ---------- #
 
 def inorder(T, node):
@@ -110,6 +149,46 @@ def inorder(T, node):
         inorder(T, node.left)
         print(f"{node.key} ({node.color})", end="  ")
         inorder(T, node.right)
+
+
+def load_dictionary(T, filename):
+    try:
+        with open(filename, 'r') as file:
+            count = 0
+            for line in file:
+                word = line.strip()
+                if word:
+                    insert(T, word)
+                    count += 1
+            print(f"Loaded {count} words from {filename}")
+    except FileNotFoundError:
+        print(f"Error: {filename} not found")
+
+
+# ---------- TEST WITH DICTIONARY.TXT ---------- #
+if __name__ == "__main__":
+    T = RedBlackTree()
+
+    # Load words from Dictionary.txt
+    load_dictionary(T, "Dictionary.txt")
+
+    print("\nInorder traversal (first 20 words):")
+    inorder(T, T.root)  # Will show all words
+
+    print("\n\n--- Dictionary Info ---")
+    print("Size:", get_size(T))
+    print("Height:", get_height(T))
+    print("Black height:", get_black_height(T))
+
+    # Test search
+    test_words = ["apple", "banana", "zebra", "python"]
+    print("\n--- Search Test ---")
+    for word in test_words:
+        result = search(T, word)
+        if result != T.nil:
+            print(f"  '{word}' - FOUND")
+        else:
+            print(f"  '{word}' - NOT FOUND")
 
 if __name__ == "__main__":
     T = RedBlackTree()
